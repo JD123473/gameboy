@@ -1,11 +1,5 @@
-#include <stdint.h>
-#include <stdbool.h>
 #include <stdarg.h>
-
-
-#ifdef DEBUG
-#include <stdio.h>
-#endif /* ifdef DEBUG */
+#include "../include/register_control.h"
 
 
 #define REGISTER_A 1
@@ -30,34 +24,9 @@
 
 #define REGISTER_LENGHT 8
 
-#define Z_MASK 0b10000000
-#define N_MASK 0b01000000 
-#define H_MASK 0b00100000 
-#define C_MASK 0b00010000 
-#define ALL_FLAGS_MASK 0b11110000
-
-typedef struct{
-  bool Z; /* Zero flag */
-  bool N; /* Substract flag */
-  bool H; /* Half carry flag */
-  bool C; /* Carry flag */
-} flags_register;
-
-typedef struct{
-  uint8_t A; /* Accumulator */
-  uint8_t B;
-  uint8_t C;
-  uint8_t D;
-  uint8_t E;
-  flags_register F;
-  uint8_t H;
-  uint8_t L;
-  } registers_struct;
-
-registers_struct registers = {1, 2, 3, 4, 5, true,  false, true, false, 6, 7};
+struct registers registers = {1, 2, 3, 4, 5, {false,  false, false, false}, 6, 7};
 
 uint8_t read_flags(uint8_t flag_mask){
-  /*TODO: Revisar porque creo que no esta funcionando xd */
   uint8_t return_val = 0;
 
   return_val = registers.F.Z << 4;
@@ -184,18 +153,3 @@ void write_register(uint16_t register_val, uint16_t register_code, ...){
   }
 }
 
-int main(){
-
-
-#ifdef DEBUG 
-  printf("%b\n", read_register(REGISTER_AF));
-  write_register(0xFF0F, REGISTER_AF, ALL_FLAGS_MASK);
-  printf("%b\n", read_register(REGISTER_AF));
-
-  write_register(0x00FF, REGISTER_AF, C_MASK | Z_MASK);
-  printf("%b\n", read_register(REGISTER_AF));
-#endif
-
-
-  return 0;
-}
