@@ -21,3 +21,23 @@ void print_registers(char *msg){
          );
 
 }
+
+void set_registers_to(uint8_t val){
+  registers.A = val;
+  registers.B = val;
+  registers.C = val;
+  registers.D = val;
+  registers.E = val;
+  registers.H = val;
+  registers.L = val;
+}
+void set_registers_to_zero(){
+  registers.A = 0;
+  registers.B = 0;
+  registers.C = 0;
+  registers.D = 0;
+  registers.E = 0;
+  registers.H = 0;
+  registers.L = 0;
+
+}
