@@ -7,6 +7,12 @@
 
 #define BYTE_OFFSET 8
 
+#define ELEVENTH_BIT_MASK 0x800
+
+# define REGISTER_OPCODE_MASK 0b111
+
+
 void _ADD(uint8_t immediate_val);
 void _ADDHL(uint16_t immediate_val);
 void _ADC(uint8_t immediate_val);
+void _SUB(uint8_t immediate_val);

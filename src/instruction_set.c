@@ -1,5 +1,6 @@
 #include "../include/register_control.h"
 #include "../include/instruction_set.h"
+#include "../include/address_bus.h"
 #include <stdint.h>
 
 
@@ -10,16 +11,49 @@
 
 #endif
 
+
 extern struct registers registers;
+
+void instruction_selection(uint8_t opcode){
+
+  uint8_t register_opcode = opcode & REGISTER_OPCODE_MASK;
+
+  /*TODO: claramente faltan todas las demás xd */
+  /* TODO: hay que hacer test de esta funcion */
+
+  if(0){
+    
+  } else if(opcode < 0x86){
+      /* add register value to accumulator */ 
+    _ADD(read_register(register_opcode));
+  } else if(opcode < 0x87){
+    /* add contents of memory direction in HL to accumulator */ 
+    _ADD(read_address(read_register(REGISTER_HL)));
+  } else if (opcode < 0x88) {
+    /* add accumulator to itself */ 
+    _ADD(read_register(register_opcode));
+  } else if (opcode < 0x8E){
+    /* add register value to accumulator with carry flag */
+    _ADC(register_opcode);
+  } else if(opcode < 0x8F){
+    /* add contents of memory direction in HL to accumulator with carry flag */
+    _ADC(read_address(read_register(REGISTER_HL)));
+  } else if(opcode < 0x90){
+    /* add accumulator to itself with carry flag*/
+    _ADC(read_register(register_opcode));
+  }
+}
+
 
 
 void _ADD(uint8_t immediate_value){
 
-  /* add register value to accumulator */
+  /* add immediate value to accumulator */
 
   #ifdef DEBUG 
   print_registers("Antes\n");
   #endif
+
 
   write_flags(0x0, N_MASK);
 
@@ -51,18 +85,15 @@ void _ADD(uint8_t immediate_value){
 
 }
 
+
 void _ADDHL(uint16_t immediate_val){
-/*
-  TODO: las flags acá no hacen sentido, de momento esto es lo mejor:
-  https://stackoverflow.com/questions/57958631/game-boy-half-carry-flag-and-16-bit-instructions-especially-opcode-0xe8
- */
   
   /* add val to HL
     
     Z - 
     N 0 
-    H H 
-    C C
+    H H set if there is change from bit 11
+    C C set if there is carry from bit 15
 
    */
 
@@ -83,18 +114,26 @@ void _ADDHL(uint16_t immediate_val){
   }
 
 
-  // if((((register_val & LOWER_NIBBLE_MASK) + immediate_val) & LOWER_NIBBLE_MASK) == 0 && (immediate_val != 0)){
-  //   write_flags(0xFF, H_MASK);
-  // } else{
-  //   write_flags(0x0, H_MASK);
-  // }
+  uint16_t cond1 = register_val & 0xFFF;
+  uint16_t cond2 = immediate_val & 0xFFF;
+
+  #ifdef DEBUG
+  printf("cond 1 = %x\n", cond1);
+  printf("cond 2 = %x\n", cond2);
+  printf("cond 1 + cond 2  = %x\n", cond1 + cond2);
+  printf("cond 1 + cond 2 > 0xFFF  = %d\n", cond1 + cond2 > 0xFFF);
+  #endif /* ifdef DEBUG */
+  
+
+  if((cond1 + cond2 > 0xFFF) && immediate_val){
+    write_flags(0xFF, H_MASK);
+  } else{
+    write_flags(0x0, H_MASK);
+  }
 
 
   register_val += immediate_val; 
 
-  if (register_val == 0) {
-    write_flags(0xFF, Z_MASK);
-  }
 
   registers.H = register_val >> BYTE_OFFSET ;
   registers.L = register_val & LOWER_BYTE_MASK;
@@ -160,3 +199,76 @@ void _ADC(uint8_t immediate_val){
 
 
 }
+
+void _SUB(uint8_t immediate_value){
+
+  /* substract immediate value to accumulator 
+    
+    Z Z 
+    N 1 
+    H H set if theres borrow from bit 8
+    C C set if theres a borrow 
+  */
+
+  #ifdef DEBUG 
+  print_registers("Antes\n");
+  #endif
+
+
+  write_flags(0xFF, N_MASK);
+
+
+  if(registers.A - immediate_value > UINT8_MAX){ /* if it wraps arround */ 
+    write_flags(0xFF, C_MASK);
+  } else{
+    write_flags(0x0, C_MASK);
+  }
+
+
+  if((((registers.A & LOWER_NIBBLE_MASK) - immediate_value) & LOWER_NIBBLE_MASK) == 0 && (immediate_value != 0)){
+    write_flags(0xFF, H_MASK);
+  } else{
+    write_flags(0x0, H_MASK);
+  }
+
+
+  registers.A -= immediate_value; 
+
+  if (registers.A == 0) {
+    write_flags(0xFF, Z_MASK);
+  }
+
+#ifdef DEBUG 
+  print_registers("Después\n");
+#endif
+
+
+}
+
+void _SBC(uint16_t immediate_val);
+void _AND(uint16_t immediate_val);
+void _OR(uint16_t immediate_val);
+void _XOR(uint16_t immediate_val);
+void _CP(uint16_t immediate_val);
+void _INC(uint16_t register_code);
+void _DEC(uint16_t register_code);
+void _CCF();
+void _SCF();
+void _RRA();
+void _RLA();
+void _RRCA();
+void _RRLA();
+void _CPL();
+void _BIT();
+void _RESET();
+void _SET();
+void _SRL();
+void _RR();
+void _RL();
+void _RRC();
+void _RLC();
+void _SRA();
+void _SLA();
+void _SWAP();
+
+/* TODO: implementar resto de funciones */

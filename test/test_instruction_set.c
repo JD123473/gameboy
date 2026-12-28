@@ -1,14 +1,16 @@
 #include "../include/instruction_set.h"
 #include "../include/register_control.h"
+#include "../include/address_bus.h"
 #include "utils.h"
+
 
 #include <CUnit/CUnit.h>
 #include <CUnit/Basic.h>
 #include <CUnit/TestDB.h>
-#include <endian.h>
 #include <stdint.h>
 
 extern struct registers registers;
+extern uint16_t address_bus[];
 
 void test_ADD_0(){
   set_registers_to_zero();
@@ -45,24 +47,112 @@ void test_ADD_2(){
   CU_ASSERT(registers.F.H == false);
 }
 
+void test_ADD_3(){
+  set_registers_to_zero();
+  write_flags(0x0, ALL_FLAGS_MASK);
+
+  registers.A = 30;
+  uint16_t address = 0xfcde;
+  address_bus[address] = 45;
+
+  write_register(address_bus[address], REGISTER_HL);
+
+  _ADD(read_address(address));
+
+  CU_ASSERT(registers.A == 30 + 45);
+}
+
 void test_ADDHL_0(){
   set_registers_to_zero();
   write_flags(0x0, ALL_FLAGS_MASK);
 
   uint8_t H_val = 0b00000001;
   uint8_t L_val = 0b00101100;
-  uint8_t E_val = 0b00110010;
+  uint8_t B_val = 0b00110010;
+  uint8_t C_val = 0b00111010;
   
   registers.H = H_val;
   registers.L = L_val;
-  registers.E = E_val;
+  registers.B = B_val;
+  registers.C = C_val;
 
-  uint16_t result = read_register(REGISTER_HL) + E_val;
+  uint16_t result = read_register(REGISTER_HL) + (B_val << BYTE_OFFSET) + C_val;
 
-  _ADDHL(registers.E);
+  _ADDHL(read_register(REGISTER_BC));
 
   CU_ASSERT(read_register(REGISTER_HL) == result);
 }                                                         
+
+void test_ADDHL_1(){
+  set_registers_to_zero();
+  write_flags(0x0, ALL_FLAGS_MASK);
+
+  uint8_t H_val = 0b11111001; 
+  uint8_t L_val = 0b11111111; 
+  uint8_t D_val = 0b00000110; 
+  uint8_t E_val = 0b00000001; 
+
+
+  registers.H = H_val;
+  registers.L = L_val;
+  registers.D = D_val;
+  registers.E = E_val;
+
+  uint16_t result = read_register(REGISTER_HL) + (D_val << BYTE_OFFSET) + E_val;
+
+  _ADDHL(read_register(REGISTER_DE));
+
+  CU_ASSERT(read_register(REGISTER_HL) == result);
+  CU_ASSERT(registers.F.H == 1);
+  CU_ASSERT(registers.F.C == 1);
+}
+
+
+void test_ADDHL_2(){
+  set_registers_to_zero();
+  write_flags(0x0, ALL_FLAGS_MASK);
+
+  uint8_t H_val = 0b10000000; 
+  uint8_t L_val = 0b00000000; 
+  uint8_t B_val = 0b10000000; 
+  uint8_t C_val = 0b00000000; 
+
+  registers.H = H_val;
+  registers.L = L_val;
+  registers.B = B_val;
+  registers.C = C_val;
+
+  uint16_t result = read_register(REGISTER_HL) + (B_val << BYTE_OFFSET) + C_val;
+
+  _ADDHL(read_register(REGISTER_BC));
+
+  CU_ASSERT(read_register(REGISTER_HL) == result);
+  CU_ASSERT(registers.F.H == 0);
+  CU_ASSERT(registers.F.C == 1);
+}
+
+void test_ADDHL_3(){
+  set_registers_to_zero();
+  write_flags(0x0, ALL_FLAGS_MASK);
+
+  uint8_t H_val = 0b00001000; 
+  uint8_t L_val = 0b00000000; 
+  uint8_t B_val = 0b00001000; 
+  uint8_t C_val = 0b00000000; 
+
+  registers.H = H_val;
+  registers.L = L_val;
+  registers.B = B_val;
+  registers.C = C_val;
+
+  uint16_t result = read_register(REGISTER_HL) + (B_val << BYTE_OFFSET) + C_val;
+
+  _ADDHL(read_register(REGISTER_BC));
+
+  CU_ASSERT(read_register(REGISTER_HL) == result);
+  CU_ASSERT(registers.F.H == 1);
+  CU_ASSERT(registers.F.C == 0);
+}
 
 void test_ADC_0(){
   set_registers_to_zero();
@@ -88,6 +178,55 @@ void test_ADC_1(){
   CU_ASSERT(registers.A == 15 + 2 + 1);
 }
 
+void test_SUB_0(){
+  set_registers_to_zero();
+  write_flags(0x0, ALL_FLAGS_MASK);
+  
+  registers.A = 15;
+  registers.C = 2;
+  write_flags(0xFF, C_MASK);
+  _SUB(registers.C);
+
+  CU_ASSERT(registers.A == 15 - 2);
+}
+
+void test_SUB_1(){
+  set_registers_to_zero();
+  write_flags(0x0, ALL_FLAGS_MASK);
+  
+  registers.A = 15;
+  registers.C = 20;
+  write_flags(0xFF, C_MASK);
+  _SUB(registers.C);
+
+  CU_ASSERT(registers.A == (uint8_t)(15 - 20));
+}
+
+void test_SUB_2(){
+  /*TODO:*/
+  set_registers_to_zero();
+  write_flags(0x0, ALL_FLAGS_MASK);
+  
+  registers.A = 15;
+  registers.C = 20;
+  write_flags(0xFF, C_MASK);
+  _SUB(registers.C);
+
+  CU_ASSERT(registers.A == (uint8_t)(15 - 20));
+}
+
+void test_SUB_3(){
+  /*TODO:*/
+  set_registers_to_zero();
+  write_flags(0x0, ALL_FLAGS_MASK);
+  
+  registers.A = 15;
+  registers.C = 20;
+  write_flags(0xFF, C_MASK);
+  _SUB(registers.C);
+
+  CU_ASSERT(registers.A == (uint8_t)(15 - 20));
+}
 int main(){
 
   
@@ -99,19 +238,32 @@ int main(){
   CU_add_test(_ADD_test_suite, "A + B", test_ADD_0);
   CU_add_test(_ADD_test_suite, "H flag. Setting A to 0b10001111 and D to 0b1", test_ADD_1);
   CU_add_test(_ADD_test_suite, "H flag edge case. Setting A to 0 and E to 0", test_ADD_2);
+  CU_add_test(_ADD_test_suite, "A + (HL)", test_ADD_3);
 
   /* _ADDHL */
 
   CU_pSuite _ADDHL_test_suite = CU_add_suite("_ADDHL", NULL, NULL);
 
-  CU_add_test(_ADDHL_test_suite, "HL + E", test_ADDHL_0);
+  CU_add_test(_ADDHL_test_suite, "HL + BC", test_ADDHL_0);
+  CU_add_test(_ADDHL_test_suite, "C and H flag", test_ADDHL_1);
+  CU_add_test(_ADDHL_test_suite, "just C flag", test_ADDHL_2);
+  CU_add_test(_ADDHL_test_suite, "just H flag", test_ADDHL_3);
   
-  /* _ADDC */
+  /* _ADC */
 
-  CU_pSuite _ADDC_test_suite = CU_add_suite("_ADDC", NULL, NULL);
+  CU_pSuite _ADC_test_suite = CU_add_suite("_ADC", NULL, NULL);
 
-  CU_add_test(_ADDC_test_suite, "A + C without carry flag", test_ADC_0);
-  CU_add_test(_ADDC_test_suite, "A + C with carry flag", test_ADC_1);
+  CU_add_test(_ADC_test_suite, "A + C without carry flag", test_ADC_0);
+  CU_add_test(_ADC_test_suite, "A + C with carry flag", test_ADC_1);
+
+ /* _SUB */
+
+  CU_pSuite _SUB_test_suite = CU_add_suite("_SUB", NULL, NULL);
+
+  CU_add_test(_SUB_test_suite, "A - C", test_SUB_0);
+  CU_add_test(_SUB_test_suite, "A - D with overflow", test_SUB_1);
+  CU_add_test(_SUB_test_suite, "C flag", test_SUB_2);
+  CU_add_test(_SUB_test_suite, "H flag", test_SUB_3);
 
 
   CU_basic_run_tests();

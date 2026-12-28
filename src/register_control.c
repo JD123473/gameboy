@@ -1,29 +1,6 @@
 #include <stdarg.h>
 #include "../include/register_control.h"
 
-
-#define REGISTER_A 1
-#define REGISTER_B 2
-#define REGISTER_C 3
-#define REGISTER_D 4
-#define REGISTER_E 5
-#define REGISTER_F 6
-#define REGISTER_H 8
-#define REGISTER_L 12
-
-#define REGISTER_AF 13
-#define REGISTER_BC 14
-#define REGISTER_DE 15
-#define REGISTER_HL 16
-
-#define MSB_REGISTER_MASK 0xFF00
-#define LSB_REGISTER_MASK 0x00FF
-
-#define REGISTERS_A_B_D_H_MASK MSB_REGISTER_MASK
-#define REGISTERS_F_C_E_L_MASK LSB_REGISTER_MASK
-
-#define REGISTER_LENGHT 8
-
 struct registers registers = {1, 2, 3, 4, 5, {false,  false, false, false}, 6, 7};
 
 uint8_t read_flags(uint8_t flag_mask){
@@ -90,10 +67,16 @@ uint16_t read_register(uint16_t register_code){
     case REGISTER_DE:             
       return_val = (registers.D << REGISTER_LENGHT) | registers.E;
       break;                       
-  case REGISTER_HL:                
+    case REGISTER_HL:                
       return_val = (registers.H << REGISTER_LENGHT) | registers.L;
       break;
-}
+    case REGISTER_PC:                
+      return_val = registers.PC;
+      break;
+    case REGISTER_SP:                
+      return_val = registers.SP;
+      break;
+  }
   return return_val;
 }
 
@@ -149,6 +132,12 @@ void write_register(uint16_t register_val, uint16_t register_code, ...){
     case REGISTER_HL:
       registers.H = register_val >> REGISTER_LENGHT;
       registers.L = register_val & LSB_REGISTER_MASK;
+      break;
+    case REGISTER_PC:
+      registers.PC = register_val;
+      break;
+    case REGISTER_SP:
+      registers.SP = register_val;
       break;
   }
 }

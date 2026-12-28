@@ -7,19 +7,21 @@
 #define C_MASK 0b00010000 
 #define ALL_FLAGS_MASK 0b11110000
 
-#define REGISTER_A 1
-#define REGISTER_B 2
-#define REGISTER_C 3
-#define REGISTER_D 4
-#define REGISTER_E 5
+#define REGISTER_A 7
+#define REGISTER_B 0
+#define REGISTER_C 1
+#define REGISTER_D 2
+#define REGISTER_E 3
 #define REGISTER_F 6
-#define REGISTER_H 8
-#define REGISTER_L 12
+#define REGISTER_H 4
+#define REGISTER_L 5
 
 #define REGISTER_AF 13
 #define REGISTER_BC 14
 #define REGISTER_DE 15
 #define REGISTER_HL 16
+#define REGISTER_PC 17
+#define REGISTER_SP 18
 
 #define MSB_REGISTER_MASK 0xFF00
 #define LSB_REGISTER_MASK 0x00FF
@@ -45,6 +47,8 @@ struct registers{
   struct flags_register F;
   uint8_t H;
   uint8_t L;
+  uint16_t PC;
+  uint16_t SP;
 };
 
 uint16_t read_register(uint16_t register_code);
