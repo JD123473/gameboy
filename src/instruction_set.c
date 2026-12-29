@@ -247,11 +247,36 @@ void _AND(uint16_t immediate_val);
 void _OR(uint16_t immediate_val);
 void _XOR(uint16_t immediate_val);
 void _CP(uint16_t immediate_val);
-void _INC(uint16_t register_code);
+
+void _INC_16(uint8_t register_code){
+
+  /* increments value in 16 bit register
+      Z _ 
+      N _ 
+      H _ 
+      C - 
+  */
+  
+  #ifdef DEBUG
+  print_registers("Antes\n");
+  #endif
+
+  uint16_t register_value = read_register(register_code);
+
+  
+  write_register(register_value + 1, register_code);
+  
+
+  #ifdef DEBUG
+  print_registers("Despues\n");
+  #endif
+}
 
 void _DEC(uint8_t register_code){
 
-  /* 
+  /* TODO: decidir si separar las instrucciones en caso de 16 o 8 bits o utilizar un if */
+
+  /* decrements value in register
       Z Z 
       N 1 
       H H 

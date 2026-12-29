@@ -238,7 +238,6 @@ void test_SUB_3(){
 
 /* _DEC */
 
-
 void test_DEC_0(){
   set_registers_to_zero();
   write_flags(0x0, ALL_FLAGS_MASK);
@@ -296,6 +295,52 @@ void test_DEC_3(){
   CU_ASSERT(registers.F.C == true); 
 }
 
+/* _INC_16 */ 
+
+void test_INC_16_0(){
+  set_registers_to_zero();
+  write_flags(0x0, ALL_FLAGS_MASK);
+
+  write_register(0x1234, REGISTER_BC);
+  _INC_16(REGISTER_BC); 
+
+  CU_ASSERT(read_register(REGISTER_BC) == 0x1235);
+  CU_ASSERT(registers.F.Z == false);
+  CU_ASSERT(registers.F.N == false);
+  CU_ASSERT(registers.F.H == false);
+  CU_ASSERT(registers.F.C == false);
+}
+
+void test_INC_16_1(){
+  set_registers_to_zero();
+  write_flags(ALL_FLAGS_MASK, ALL_FLAGS_MASK);
+
+  write_register(0xFFFF, REGISTER_HL);
+  _INC_16(REGISTER_HL);
+
+  CU_ASSERT(read_register(REGISTER_HL) == 0x0000);
+  CU_ASSERT(registers.F.Z == true);
+  CU_ASSERT(registers.F.N == true);
+  CU_ASSERT(registers.F.H == true);
+  CU_ASSERT(registers.F.C == true);
+}
+
+void test_INC_16_2(){
+  set_registers_to_zero();
+  write_flags(0x0, ALL_FLAGS_MASK);
+  registers.F.C = true;
+  registers.F.N = true;
+
+  write_register(0xFF, REGISTER_DE);
+  _INC_16(REGISTER_DE);
+
+  CU_ASSERT(read_register(REGISTER_DE) == 0x0100);
+  CU_ASSERT(registers.F.Z == false);
+  CU_ASSERT(registers.F.N == true);
+  CU_ASSERT(registers.F.H == false);
+  CU_ASSERT(registers.F.C == true);
+}
+
 int main(){
 
   
@@ -342,6 +387,14 @@ int main(){
   CU_add_test(_DEC_test_suite, "Z flag", test_DEC_1);
   CU_add_test(_DEC_test_suite, "H flag", test_DEC_2);
   CU_add_test(_DEC_test_suite, "C flag unafected", test_DEC_3);
+
+  /* _INC_16 */
+
+  CU_pSuite _INC_16_test_suite = CU_add_suite("_INC_16", NULL, NULL);
+
+  CU_add_test(_INC_16_test_suite, "BC = BC + 1", test_INC_16_0);
+  CU_add_test(_INC_16_test_suite, "Wrap around", test_INC_16_1);
+  CU_add_test(_INC_16_test_suite, "Preserves flags", test_INC_16_2);
 
   CU_basic_run_tests();
   CU_cleanup_registry();
