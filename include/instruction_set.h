@@ -16,3 +16,4 @@ void _ADD(uint8_t immediate_val);
 void _ADDHL(uint16_t immediate_val);
 void _ADC(uint8_t immediate_val);
 void _SUB(uint8_t immediate_val);
+void _DEC(uint8_t register_code);

@@ -214,23 +214,22 @@ void _SUB(uint8_t immediate_value){
   print_registers("Antes\n");
   #endif
 
-
   write_flags(0xFF, N_MASK);
 
-
-  if(registers.A - immediate_value > UINT8_MAX){ /* if it wraps arround */ 
+  if((uint16_t)(registers.A - immediate_value) > UINT8_MAX){ /* if it wraps arround. We have to cast it so it is not truncated*/ 
     write_flags(0xFF, C_MASK);
   } else{
     write_flags(0x0, C_MASK);
   }
 
+  uint8_t condition_1 = registers.A & LOWER_NIBBLE_MASK;
+  uint8_t condition_2 = immediate_value & LOWER_NIBBLE_MASK;
 
-  if((((registers.A & LOWER_NIBBLE_MASK) - immediate_value) & LOWER_NIBBLE_MASK) == 0 && (immediate_value != 0)){
+  if(((uint16_t)(condition_1 - condition_2) > 0xFFF) && immediate_value){
     write_flags(0xFF, H_MASK);
   } else{
     write_flags(0x0, H_MASK);
   }
-
 
   registers.A -= immediate_value; 
 
@@ -241,8 +240,6 @@ void _SUB(uint8_t immediate_value){
 #ifdef DEBUG 
   print_registers("Después\n");
 #endif
-
-
 }
 
 void _SBC(uint16_t immediate_val);
@@ -251,7 +248,46 @@ void _OR(uint16_t immediate_val);
 void _XOR(uint16_t immediate_val);
 void _CP(uint16_t immediate_val);
 void _INC(uint16_t register_code);
-void _DEC(uint16_t register_code);
+
+void _DEC(uint8_t register_code){
+
+  /* 
+      Z Z 
+      N 1 
+      H H 
+      C - 
+  */
+  
+  #ifdef DEBUG
+  print_registers("Antes\n");
+  #endif
+
+
+  write_flags(0xFF, N_MASK);
+  uint8_t register_value = read_register(register_code);
+  uint8_t new_value = register_value - 1;
+
+  if (new_value == 0){
+    write_flags(0xFF, Z_MASK);
+  }
+
+  uint8_t condition_1 = register_value & LOWER_NIBBLE_MASK;
+  uint8_t condition_2 = 1 & LOWER_NIBBLE_MASK;
+
+  if((uint16_t)(condition_1 - condition_2) > 0xFFF){
+    write_flags(0xFF, H_MASK);
+  } else{
+    write_flags(0x0, H_MASK);
+  }
+  
+  write_register(register_value - 1, register_code);
+  
+
+  #ifdef DEBUG
+  print_registers("Despues\n");
+  #endif
+}
+
 void _CCF();
 void _SCF();
 void _RRA();

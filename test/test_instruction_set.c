@@ -12,6 +12,8 @@
 extern struct registers registers;
 extern uint16_t address_bus[];
 
+/* _ADD */
+
 void test_ADD_0(){
   set_registers_to_zero();
   write_flags(0x0, ALL_FLAGS_MASK);
@@ -61,6 +63,8 @@ void test_ADD_3(){
 
   CU_ASSERT(registers.A == 30 + 45);
 }
+
+/* _ADHL */
 
 void test_ADDHL_0(){
   set_registers_to_zero();
@@ -154,6 +158,8 @@ void test_ADDHL_3(){
   CU_ASSERT(registers.F.C == 0);
 }
 
+/* _ADC */
+
 void test_ADC_0(){
   set_registers_to_zero();
   write_flags(0x0, ALL_FLAGS_MASK);
@@ -177,6 +183,8 @@ void test_ADC_1(){
 
   CU_ASSERT(registers.A == 15 + 2 + 1);
 }
+
+/* _SUB */
 
 void test_SUB_0(){
   set_registers_to_zero();
@@ -203,30 +211,91 @@ void test_SUB_1(){
 }
 
 void test_SUB_2(){
-  /*TODO:*/
   set_registers_to_zero();
   write_flags(0x0, ALL_FLAGS_MASK);
   
-  registers.A = 15;
-  registers.C = 20;
-  write_flags(0xFF, C_MASK);
-  _SUB(registers.C);
+  registers.A = 55;
+  registers.E = 200;
+  _SUB(registers.E);
 
-  CU_ASSERT(registers.A == (uint8_t)(15 - 20));
+  CU_ASSERT(registers.A == (uint8_t)(55 - 200));
+  CU_ASSERT(registers.F.C == true);
+  CU_ASSERT(registers.F.H == true);
 }
 
 void test_SUB_3(){
-  /*TODO:*/
   set_registers_to_zero();
   write_flags(0x0, ALL_FLAGS_MASK);
   
-  registers.A = 15;
-  registers.C = 20;
-  write_flags(0xFF, C_MASK);
-  _SUB(registers.C);
+  registers.A = 18;
+  registers.B = 3;
+  _SUB(registers.B);
 
-  CU_ASSERT(registers.A == (uint8_t)(15 - 20));
+  CU_ASSERT(registers.A == (uint8_t)(18 - 3));
+  CU_ASSERT(registers.F.H == true);
+  CU_ASSERT(registers.F.C == false);
 }
+
+/* _DEC */
+
+
+void test_DEC_0(){
+  set_registers_to_zero();
+  write_flags(0x0, ALL_FLAGS_MASK);
+
+  registers.B = 5;
+  _DEC(REGISTER_B); // Ajusta si tu _DEC recibe valor o puntero
+
+  CU_ASSERT(registers.B == 4);
+  CU_ASSERT(registers.F.Z == false);
+  CU_ASSERT(registers.F.N == true);
+  CU_ASSERT(registers.F.H == false);
+  CU_ASSERT(registers.F.C == false);
+}
+
+void test_DEC_1(){
+  set_registers_to_zero();
+  write_flags(0x0, ALL_FLAGS_MASK);
+
+  registers.C = 1;
+  _DEC(REGISTER_C);
+
+  CU_ASSERT(registers.C == 0);
+  CU_ASSERT(registers.F.Z == true);
+  CU_ASSERT(registers.F.N == true);
+  CU_ASSERT(registers.F.H == false);
+  CU_ASSERT(registers.F.C == false);
+}
+
+void test_DEC_2(){
+  set_registers_to_zero();
+  write_flags(0x0, ALL_FLAGS_MASK);
+
+  registers.D = 0x10;
+  _DEC(REGISTER_D);
+
+  CU_ASSERT(registers.D == 0x0F);
+  CU_ASSERT(registers.F.Z == false);
+  CU_ASSERT(registers.F.N == true);
+  CU_ASSERT(registers.F.H == true);
+  CU_ASSERT(registers.F.C == false);
+}
+
+void test_DEC_3(){
+  set_registers_to_zero();
+  write_flags(0x0, ALL_FLAGS_MASK);
+  registers.F.C = true; 
+
+  registers.E = 0x00;
+  _DEC(REGISTER_E);
+
+  CU_ASSERT(registers.E == 0xFF);
+  CU_ASSERT(registers.F.Z == false);
+  CU_ASSERT(registers.F.N == true);
+  CU_ASSERT(registers.F.H == true);
+  CU_ASSERT(registers.F.C == true); 
+}
+
 int main(){
 
   
@@ -265,13 +334,20 @@ int main(){
   CU_add_test(_SUB_test_suite, "C flag", test_SUB_2);
   CU_add_test(_SUB_test_suite, "H flag", test_SUB_3);
 
+  /* _DEC */
+
+  CU_pSuite _DEC_test_suite = CU_add_suite("_DEC", NULL, NULL);
+
+  CU_add_test(_DEC_test_suite, "Normal decrement", test_DEC_0);
+  CU_add_test(_DEC_test_suite, "Z flag", test_DEC_1);
+  CU_add_test(_DEC_test_suite, "H flag", test_DEC_2);
+  CU_add_test(_DEC_test_suite, "C flag unafected", test_DEC_3);
 
   CU_basic_run_tests();
   CU_cleanup_registry();
 
   return 0;
 }
-
 
 
 

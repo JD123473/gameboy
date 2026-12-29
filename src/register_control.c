@@ -30,7 +30,7 @@ void write_flags(uint8_t val, uint8_t flag_mask){
 }
 
 uint16_t read_register(uint16_t register_code){
-  
+
   uint16_t return_val;
 
   switch (register_code) {
@@ -41,7 +41,7 @@ uint16_t read_register(uint16_t register_code){
       return_val = registers.B;
       break;
     case REGISTER_C:
-      return_val = registers.B;
+      return_val = registers.C;
       break;
     case REGISTER_D:
       return_val = registers.D;
@@ -51,7 +51,7 @@ uint16_t read_register(uint16_t register_code){
       break;
     case REGISTER_F:
       return_val = read_flags(ALL_FLAGS_MASK);
-            break;
+      break;
     case REGISTER_H:
       return_val = registers.H;
       break;
