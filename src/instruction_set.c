@@ -44,8 +44,6 @@ void instruction_selection(uint8_t opcode){
   }
 }
 
-
-
 void _ADD(uint8_t immediate_value){
 
   /* add immediate value to accumulator */
@@ -86,7 +84,7 @@ void _ADD(uint8_t immediate_value){
 }
 
 
-void _ADDHL(uint16_t immediate_val){
+void _ADD_HL(uint16_t immediate_val){
   
   /* add val to HL
     
@@ -364,8 +362,6 @@ void _DEC_8(uint8_t register_code){
 
 void _DEC_16(uint8_t register_code){
 
-
-
   /* decrements value in register
 
       Z _ 
@@ -398,7 +394,64 @@ void _RRCA();
 void _RRLA();
 void _CPL();
 void _BIT();
-void _RESET();
+
+void _RES(uint8_t bit_number, uint8_t register_code){
+
+  /* reset bit in register
+
+      Z _ 
+      N _ 
+      H _ 
+      C - 
+
+  */
+
+#ifdef DEBUG
+  print_registers("Antes\n");
+#endif
+
+  uint8_t register_value = read_register(register_code);
+
+  uint8_t mask = 0b1 << bit_number;
+
+  mask = ~mask;
+  
+
+  write_register(register_value & mask, register_code);
+
+
+#ifdef DEBUG
+  print_registers("Despues\n");
+#endif
+}
+
+void _RES_HL(uint8_t bit_number, uint16_t memory_address){
+
+  /* reset bit in register
+
+      Z _ 
+      N _ 
+      H _ 
+      C - 
+
+  */
+
+#ifdef DEBUG
+  print_registers("Antes\n");
+#endif
+
+  uint8_t register_value = read_address(memory_address);
+
+  uint8_t mask = 0b1 << bit_number;
+
+  mask = ~mask;
+
+  write_to_address(register_value & mask, memory_address);
+
+#ifdef DEBUG
+  print_registers("Despues\n");
+#endif
+}
 void _SET();
 void _SRL();
 void _RR();
