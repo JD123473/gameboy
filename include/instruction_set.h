@@ -22,3 +22,5 @@ void _INC_8(uint8_t register_code);
 void _INC_16(uint8_t register_code);
 void _RES(uint8_t bit_number, uint8_t register_code);
 void _RES_HL(uint8_t bit_number, uint16_t memory_address);
+void _SET(uint8_t bit_number, uint8_t register_code);
+void _SET_HL(uint8_t bit_number, uint16_t memory_address);

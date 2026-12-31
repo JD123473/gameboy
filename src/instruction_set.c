@@ -446,13 +446,66 @@ void _RES_HL(uint8_t bit_number, uint16_t memory_address){
 
   mask = ~mask;
 
-  write_to_address(register_value & mask, memory_address);
+  write_to_address(memory_address, register_value & mask);
 
 #ifdef DEBUG
   print_registers("Despues\n");
 #endif
 }
-void _SET();
+
+void _SET(uint8_t bit_number, uint8_t register_code){
+
+  /* set bit in register
+
+      Z _ 
+      N _ 
+      H _ 
+      C - 
+
+  */
+
+#ifdef DEBUG
+  print_registers("Antes\n");
+#endif
+
+  uint8_t register_value = read_register(register_code);
+
+  uint8_t mask = 0b1 << bit_number;
+  
+  write_register(register_value | mask, register_code);
+
+
+#ifdef DEBUG
+  print_registers("Despues\n");
+#endif
+}
+
+void _SET_HL(uint8_t bit_number, uint16_t memory_address){
+
+  /* set bit in register
+
+      Z _ 
+      N _ 
+      H _ 
+      C - 
+
+  */
+
+#ifdef DEBUG
+  print_registers("Antes\n");
+#endif
+
+  uint8_t register_value = read_address(memory_address);
+
+  uint8_t mask = 0b1 << bit_number;
+
+  write_to_address(memory_address, register_value | mask);
+
+#ifdef DEBUG
+  print_registers("Despues\n");
+#endif
+}
+
 void _SRL();
 void _RR();
 void _RL();

@@ -522,6 +522,81 @@ void test_RES_HL_1(){
   CU_ASSERT(registers.F.C == true);
 }
 
+/* _SET */
+
+void test_SET_0(){
+  set_registers_to_zero();
+  write_flags(0x0, ALL_FLAGS_MASK);
+
+  registers.B = 0x00;
+  _SET(0, REGISTER_B);
+
+  CU_ASSERT(registers.B == 0x01);
+  CU_ASSERT(registers.F.Z == false);
+  CU_ASSERT(registers.F.N == false);
+  CU_ASSERT(registers.F.H == false);
+  CU_ASSERT(registers.F.C == false);
+}
+
+void test_SET_1(){
+  set_registers_to_zero();
+  write_flags(ALL_FLAGS_MASK, ALL_FLAGS_MASK);
+
+  registers.A = 0x00;
+  _SET(7, REGISTER_A);
+
+  CU_ASSERT(registers.A == 0x80);
+  CU_ASSERT(registers.F.Z == true);
+  CU_ASSERT(registers.F.N == true);
+  CU_ASSERT(registers.F.H == true);
+  CU_ASSERT(registers.F.C == true);
+}
+
+void test_SET_2(){
+  set_registers_to_zero();
+  write_flags(0x0, ALL_FLAGS_MASK);
+
+  registers.C = 0xFF;
+  _SET(3, REGISTER_C);
+
+  CU_ASSERT(registers.C == 0xFF);
+  CU_ASSERT(registers.F.Z == false);
+  CU_ASSERT(registers.F.N == false);
+  CU_ASSERT(registers.F.H == false);
+  CU_ASSERT(registers.F.C == false);
+}
+
+/* SET_HL */
+
+void test_SET_HL_0(){
+  set_registers_to_zero();
+  write_flags(0x0, ALL_FLAGS_MASK);
+
+  uint16_t addr = 0xC000;
+  write_to_address(addr, 0x00);
+  _SET_HL(4, addr);
+
+  CU_ASSERT(read_address(addr) == 0x10);
+  CU_ASSERT(registers.F.Z == false);
+  CU_ASSERT(registers.F.N == false);
+  CU_ASSERT(registers.F.H == false);
+  CU_ASSERT(registers.F.C == false);
+}
+
+void test_SET_HL_1(){
+  set_registers_to_zero();
+  write_flags(ALL_FLAGS_MASK, ALL_FLAGS_MASK);
+
+  uint16_t addr = 0xC100;
+  write_to_address(addr, 0xFE);
+  _SET_HL(0, addr);
+
+  CU_ASSERT(read_address(addr) == 0xFF);
+  CU_ASSERT(registers.F.Z == true);
+  CU_ASSERT(registers.F.N == true);
+  CU_ASSERT(registers.F.H == true);
+  CU_ASSERT(registers.F.C == true);
+}
 int main(){
 
   
@@ -608,6 +683,21 @@ int main(){
 
   CU_add_test(_RES_HL_test_suite, "Reset bit in memory", test_RES_HL_0);
   CU_add_test(_RES_HL_test_suite, "Reset last set bit in memory preserves flags", test_RES_HL_1);
+
+  /* _SET */
+
+  CU_pSuite _SET_test_suite = CU_add_suite("_SET", NULL, NULL);
+
+  CU_add_test(_SET_test_suite, "Set bit 0", test_SET_0);
+  CU_add_test(_SET_test_suite, "Set bit 7 preserves flags", test_SET_1);
+  CU_add_test(_SET_test_suite, "Set already set bit", test_SET_2);
+
+  /* _SET_HL */
+
+  CU_pSuite _SET_HL_test_suite = CU_add_suite("_SET_HL", NULL, NULL);
+
+  CU_add_test(_SET_HL_test_suite, "Set bit in memory", test_SET_HL_0);
+  CU_add_test(_SET_HL_test_suite, "Set bit 0 in memory preserves flags", test_SET_HL_1);
 
   CU_basic_run_tests();
   CU_cleanup_registry();
