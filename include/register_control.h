@@ -57,3 +57,5 @@ void write_register(uint16_t register_val, uint16_t register_code, ...);
 uint8_t read_flags(uint8_t flag_mask);
 void write_flags(uint8_t val, uint8_t flag_mask);
 
+bool is_16_bits_register(uint8_t register_code);
+bool is_8_bits_register(uint8_t register_code);

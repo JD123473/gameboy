@@ -236,14 +236,14 @@ void test_SUB_3(){
   CU_ASSERT(registers.F.C == false);
 }
 
-/* _DEC */
+/* _DEC_8 */
 
-void test_DEC_0(){
+void test_DEC_8_0(){
   set_registers_to_zero();
   write_flags(0x0, ALL_FLAGS_MASK);
 
   registers.B = 5;
-  _DEC(REGISTER_B); // Ajusta si tu _DEC recibe valor o puntero
+  _DEC_8(REGISTER_B); // Ajusta si tu _DEC_8 recibe valor o puntero
 
   CU_ASSERT(registers.B == 4);
   CU_ASSERT(registers.F.Z == false);
@@ -252,12 +252,12 @@ void test_DEC_0(){
   CU_ASSERT(registers.F.C == false);
 }
 
-void test_DEC_1(){
+void test_DEC_8_1(){
   set_registers_to_zero();
   write_flags(0x0, ALL_FLAGS_MASK);
 
   registers.C = 1;
-  _DEC(REGISTER_C);
+  _DEC_8(REGISTER_C);
 
   CU_ASSERT(registers.C == 0);
   CU_ASSERT(registers.F.Z == true);
@@ -266,12 +266,12 @@ void test_DEC_1(){
   CU_ASSERT(registers.F.C == false);
 }
 
-void test_DEC_2(){
+void test_DEC_8_2(){
   set_registers_to_zero();
   write_flags(0x0, ALL_FLAGS_MASK);
 
   registers.D = 0x10;
-  _DEC(REGISTER_D);
+  _DEC_8(REGISTER_D);
 
   CU_ASSERT(registers.D == 0x0F);
   CU_ASSERT(registers.F.Z == false);
@@ -280,19 +280,124 @@ void test_DEC_2(){
   CU_ASSERT(registers.F.C == false);
 }
 
-void test_DEC_3(){
+void test_DEC_8_3(){
   set_registers_to_zero();
   write_flags(0x0, ALL_FLAGS_MASK);
   registers.F.C = true; 
 
   registers.E = 0x00;
-  _DEC(REGISTER_E);
+  _DEC_8(REGISTER_E);
 
   CU_ASSERT(registers.E == 0xFF);
   CU_ASSERT(registers.F.Z == false);
   CU_ASSERT(registers.F.N == true);
   CU_ASSERT(registers.F.H == true);
   CU_ASSERT(registers.F.C == true); 
+}
+
+/* _DEC_16 */
+
+void test_DEC_16_0(){
+  set_registers_to_zero();
+  write_flags(0x0, ALL_FLAGS_MASK);
+
+  write_register(0x1235, REGISTER_BC);
+  _DEC_16(REGISTER_BC); 
+
+  CU_ASSERT(read_register(REGISTER_BC) == 0x1234);
+  CU_ASSERT(registers.F.Z == false);
+  CU_ASSERT(registers.F.N == false);
+  CU_ASSERT(registers.F.H == false);
+  CU_ASSERT(registers.F.C == false);
+}
+
+void test_DEC_16_1(){
+  set_registers_to_zero();
+  write_flags(ALL_FLAGS_MASK, ALL_FLAGS_MASK); 
+
+  write_register(0x0, REGISTER_HL);
+  _DEC_16(REGISTER_HL);
+
+  CU_ASSERT(read_register(REGISTER_HL) == 0xFFFF);
+  CU_ASSERT(registers.F.Z == true);
+  CU_ASSERT(registers.F.N == true);
+  CU_ASSERT(registers.F.H == true);
+  CU_ASSERT(registers.F.C == true);
+}
+
+void test_DEC_16_2(){
+  set_registers_to_zero();
+  write_flags(0x0, ALL_FLAGS_MASK);
+  registers.F.N = true;
+  registers.F.C = true;
+
+  write_register(0x100, REGISTER_DE);
+  _DEC_16(REGISTER_DE);
+
+  CU_ASSERT(read_register(REGISTER_DE) == 0x00FF);
+  CU_ASSERT(registers.F.Z == false);
+  CU_ASSERT(registers.F.N == true);
+  CU_ASSERT(registers.F.H == false);
+  CU_ASSERT(registers.F.C == true);
+}
+
+/* _INC_8 */
+
+void test_INC_8_0(){
+  set_registers_to_zero();
+  write_flags(0x0, ALL_FLAGS_MASK);
+
+  registers.B = 5;
+  _INC_8(REGISTER_B); 
+
+  CU_ASSERT(registers.B == 6);
+  CU_ASSERT(registers.F.Z == false);
+  CU_ASSERT(registers.F.N == false);
+  CU_ASSERT(registers.F.H == false);
+  CU_ASSERT(registers.F.C == false);
+}
+
+void test_INC_8_1(){
+  set_registers_to_zero();
+  write_flags(0x0, ALL_FLAGS_MASK);
+  registers.F.C = true; 
+
+  registers.D = 0x0F;
+  _INC_8(REGISTER_D);
+
+  CU_ASSERT(registers.D == 0x10);
+  CU_ASSERT(registers.F.Z == false);
+  CU_ASSERT(registers.F.N == false);
+  CU_ASSERT(registers.F.H == true);
+  CU_ASSERT(registers.F.C == true);
+}
+
+void test_INC_8_2(){
+  set_registers_to_zero();
+  write_flags(0x0, ALL_FLAGS_MASK);
+
+  registers.A = 0xFF;
+  _INC_8(REGISTER_A);
+
+  CU_ASSERT(registers.A == 0x00);
+  CU_ASSERT(registers.F.Z == true);
+  CU_ASSERT(registers.F.N == false);
+  CU_ASSERT(registers.F.H == true);
+  CU_ASSERT(registers.F.C == false);
+}
+
+void test_INC_8_3(){
+  set_registers_to_zero();
+  write_flags(ALL_FLAGS_MASK, ALL_FLAGS_MASK); // N y C arrancan en true
+
+  registers.E = 0x00;
+  _INC_8(REGISTER_E);
+
+  CU_ASSERT(registers.E == 0x01);
+  CU_ASSERT(registers.F.Z == false);
+  CU_ASSERT(registers.F.N == false);
+  CU_ASSERT(registers.F.H == false);
+  CU_ASSERT(registers.F.C == true);
 }
 
 /* _INC_16 */ 
@@ -379,14 +484,31 @@ int main(){
   CU_add_test(_SUB_test_suite, "C flag", test_SUB_2);
   CU_add_test(_SUB_test_suite, "H flag", test_SUB_3);
 
-  /* _DEC */
+  /* _DEC_8 */
 
-  CU_pSuite _DEC_test_suite = CU_add_suite("_DEC", NULL, NULL);
+  CU_pSuite _DEC_8_test_suite = CU_add_suite("_DEC_8", NULL, NULL);
 
-  CU_add_test(_DEC_test_suite, "Normal decrement", test_DEC_0);
-  CU_add_test(_DEC_test_suite, "Z flag", test_DEC_1);
-  CU_add_test(_DEC_test_suite, "H flag", test_DEC_2);
-  CU_add_test(_DEC_test_suite, "C flag unafected", test_DEC_3);
+  CU_add_test(_DEC_8_test_suite, "Normal decrement", test_DEC_8_0);
+  CU_add_test(_DEC_8_test_suite, "Z flag", test_DEC_8_1);
+  CU_add_test(_DEC_8_test_suite, "H flag", test_DEC_8_2);
+  CU_add_test(_DEC_8_test_suite, "C flag unafected", test_DEC_8_3);
+
+  /* _DEC_16 */
+
+  CU_pSuite _DEC_16_test_suite = CU_add_suite("_DEC_16", NULL, NULL);
+
+  CU_add_test(_DEC_16_test_suite, "Normal decrement", test_DEC_16_0);
+  CU_add_test(_DEC_16_test_suite, "Wrap-around", test_DEC_16_1);
+  CU_add_test(_DEC_16_test_suite, "Preserves N and C", test_DEC_16_2);
+
+  /* _INC_8 */
+
+  CU_pSuite _INC_8_test_suite = CU_add_suite("_INC_8", NULL, NULL);
+
+  CU_add_test(_INC_8_test_suite, "8 bit increment", test_INC_8_0);
+  CU_add_test(_INC_8_test_suite, "H flag and C preserved", test_INC_8_1);
+  CU_add_test(_INC_8_test_suite, "Z and H flags on wrap-around ", test_INC_8_2);
+  CU_add_test(_INC_8_test_suite, "Clears N and preserves C", test_INC_8_3);
 
   /* _INC_16 */
 

@@ -248,6 +248,48 @@ void _OR(uint16_t immediate_val);
 void _XOR(uint16_t immediate_val);
 void _CP(uint16_t immediate_val);
 
+void _INC_8(uint8_t register_code){
+
+  /* increments value in 8 bit register
+      Z Z 
+      N 0 
+      H H 
+      C - 
+  */
+
+#ifdef DEBUG
+  print_registers("Antes\n");
+#endif
+
+  uint16_t register_value = read_register(register_code);
+
+  write_flags(0x00, N_MASK);
+
+  write_register(register_value + 1, register_code);
+
+
+  if((uint8_t)(register_value + 1) == 0){
+    write_flags(0xFF, Z_MASK);
+  } else {  
+    write_flags(0x0, Z_MASK);
+  }
+
+  uint8_t condition_1 = register_value & LOWER_NIBBLE_MASK;
+  uint8_t condition_2 = 1 & LOWER_NIBBLE_MASK;
+
+  if((uint16_t)(condition_1 + condition_2) > 0b111){
+    write_flags(0xFF, H_MASK);
+  } else{
+    write_flags(0x0, H_MASK);
+  }
+
+
+
+#ifdef DEBUG
+  print_registers("Despues\n");
+#endif
+}
+
 void _INC_16(uint8_t register_code){
 
   /* increments value in 16 bit register
@@ -272,29 +314,36 @@ void _INC_16(uint8_t register_code){
   #endif
 }
 
-void _DEC(uint8_t register_code){
+void _DEC_8(uint8_t register_code){
 
-  /* TODO: decidir si separar las instrucciones en caso de 16 o 8 bits o utilizar un if */
+
 
   /* decrements value in register
+      if r is 8 bits:
+
       Z Z 
       N 1 
       H H 
       C - 
+
+      else:
+      all flags unchanged
   */
-  
-  #ifdef DEBUG
+
+#ifdef DEBUG
   print_registers("Antes\n");
-  #endif
+#endif
 
 
   write_flags(0xFF, N_MASK);
+
   uint8_t register_value = read_register(register_code);
   uint8_t new_value = register_value - 1;
 
   if (new_value == 0){
     write_flags(0xFF, Z_MASK);
   }
+
 
   uint8_t condition_1 = register_value & LOWER_NIBBLE_MASK;
   uint8_t condition_2 = 1 & LOWER_NIBBLE_MASK;
@@ -304,13 +353,41 @@ void _DEC(uint8_t register_code){
   } else{
     write_flags(0x0, H_MASK);
   }
-  
-  write_register(register_value - 1, register_code);
-  
 
-  #ifdef DEBUG
+  write_register(register_value - 1, register_code);
+
+
+#ifdef DEBUG
   print_registers("Despues\n");
-  #endif
+#endif
+}
+
+void _DEC_16(uint8_t register_code){
+
+
+
+  /* decrements value in register
+
+      Z _ 
+      N _ 
+      H _ 
+      C - 
+
+  */
+
+#ifdef DEBUG
+  print_registers("Antes\n");
+#endif
+
+
+  uint16_t register_value = read_register(register_code);
+
+  write_register(register_value - 1, register_code);
+
+
+#ifdef DEBUG
+  print_registers("Despues\n");
+#endif
 }
 
 void _CCF();

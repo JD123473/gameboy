@@ -142,3 +142,19 @@ void write_register(uint16_t register_val, uint16_t register_code, ...){
   }
 }
 
+bool is_16_bits_register(uint8_t register_code){
+  if (register_code > REGISTER_A){ /* register A is 0x7, and it has the max number among the 8bit registers*/
+    return true;
+  } else{
+    return false;
+  }
+}
+
+bool is_8_bits_register(uint8_t register_code){
+  if (register_code <= REGISTER_A){ /* register A is 0x7, and it has the max number among the 8bit registers*/
+    return true;
+  } else{
+    return false;
+  }
+}
+
